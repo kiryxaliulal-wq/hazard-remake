@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090d14">
+  <meta name="description" content="KIRYX HAZARD — интерактивная звуковая лаборатория.">
+  <title>KIRYX HAZARD — Sound Lab</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="ambient ambient-a"></div><div class="ambient ambient-b"></div>
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="KIRYX HAZARD home">
+      <span class="brand-mark"><span></span><span></span><span></span></span>
+      <span>KIRYX<span class="brand-dim"> / HAZARD</span></span>
+    </a>
+    <div class="top-meta"><span class="live-dot"></span><span>ЗВУКОВАЯ ЛАБОРАТОРИЯ</span><span class="version">V 1.0</span></div>
+    <button class="icon-button" id="themeButton" aria-label="Переключить тему" title="Переключить тему">◐</button>
+  </header>
+
+  <main class="shell">
+    <section class="intro">
+      <div class="eyebrow"><span class="eyebrow-line"></span> PERSONAL SOUND CONSOLE</div>
+      <h1>Звук под<br><span>твоим контролем.</span></h1>
+      <p class="intro-copy">Интерактивная панель звуковых эффектов с быстрым доступом к режимам, громкости и настройкам.</p>
+      <div class="intro-tags"><span>NO ADVERTISING</span><span>WEB AUDIO</span><span>MOBILE READY</span></div>
+    </section>
+
+    <section class="console" aria-label="Звуковая панель">
+      <div class="console-head">
+        <div><div class="section-kicker">01 / CONTROL DECK</div><h2>Панель управления</h2></div>
+        <div class="status-pill"><span class="live-dot"></span><span id="statusText">ГОТОВ К ЗАПУСКУ</span></div>
+      </div>
+
+      <div class="display">
+        <div class="display-top"><span>OUTPUT MONITOR</span><span id="clock">00:00:00</span></div>
+        <div class="display-main">
+          <div class="wave" id="wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          <div class="display-label"><span id="displayMode">STANDBY</span><small>LIVE SIGNAL</small></div>
+        </div>
+        <div class="display-bottom"><span>CHANNEL 01</span><span>WEB AUDIO ENGINE</span><span id="freqReadout">— HZ</span></div>
+      </div>
+
+      <div class="mode-heading"><div><div class="section-kicker">02 / SOUND MODES</div><h3>Выбери эффект</h3></div><span class="muted-note">ДЕМО-ЗВУКИ</span></div>
+      <div class="mode-grid">
+        <button class="mode-card selected" data-mode="pulse"><span class="mode-index">01</span><span class="mode-icon">∿</span><strong>Pulse</strong><small>Ритмичный импульс</small><span class="mode-arrow">↗</span></button>
+        <button class="mode-card" data-mode="sweep"><span class="mode-index">02</span><span class="mode-icon">⌁</span><strong>Sweep</strong><small>Плавное изменение тона</small><span class="mode-arrow">↗</span></button>
+        <button class="mode-card" data-mode="digital"><span class="mode-index">03</span><span class="mode-icon">▦</span><strong>Digital</strong><small>Короткие цифровые сигналы</small><span class="mode-arrow">↗</span></button>
+      </div>
+
+      <div class="control-row">
+        <div class="volume-panel">
+          <div class="control-label"><span>03 / OUTPUT LEVEL</span><strong id="volumeValue">35%</strong></div>
+          <div class="range-wrap"><span>◖</span><input id="volume" type="range" min="0" max="100" value="35"><span>◗</span></div>
+          <div class="range-labels"><span>МИН</span><span>МАКС</span></div>
+        </div>
+        <div class="action-panel">
+          <button class="stop-button" id="stopButton" disabled><span>■</span> STOP</button>
+          <button class="play-button" id="playButton"><span>▶</span> ЗАПУСТИТЬ ДЕМО</button>
+        </div>
+      </div>
+      <p class="hint"><span>ⓘ</span> Звук запускается только после нажатия кнопки. Начинай с небольшой громкости.</p>
+    </section>
+
+    <section class="bottom-grid">
+      <article class="info-card">
+        <div class="section-kicker">04 / SYSTEM INFO</div>
+        <h3>Чистый интерфейс.<br><span>Ничего лишнего.</span></h3>
+        <p>Без рекламных вставок, навязчивых ссылок и сторонних каналов. Только панель управления и настройки.</p>
+      </article>
+      <article class="info-card spec-card">
+        <div class="section-kicker">SYSTEM STATUS</div>
+        <div class="spec-line"><span>Audio engine</span><strong>WEB AUDIO</strong></div>
+        <div class="spec-line"><span>Connection</span><strong class="ok">LOCAL</strong></div>
+        <div class="spec-line"><span>Interface</span><strong>RESPONSIVE</strong></div>
+        <div class="spec-line"><span>Build</span><strong>01.00.26</strong></div>
+      </article>
+    </section>
+
+    <footer><span>© 2026 KIRYX HAZARD</span><span>INDEPENDENT FAN-MADE PROJECT</span><a href="#top" id="topLink">BACK TO TOP ↑</a></footer>
+    <p class="disclaimer">Демонстрационные синтезированные звуковые эффекты. Не являются официальными спецсигналами и не предназначены для имитации экстренных служб или использования в общественных местах.</p>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>
