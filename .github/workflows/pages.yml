@@ -1,4 +1,4 @@
-name: Deploy static site to GitHub Pages
+name: Build original Hazard without promotions
 
 on:
   push:
@@ -11,7 +11,7 @@ permissions:
   id-token: write
 
 concurrency:
-  group: "pages"
+  group: pages
   cancel-in-progress: true
 
 jobs:
@@ -20,15 +20,64 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
+
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Download original Hazard
+        run: git clone --depth 1 https://github.com/alpanvpn/hazard.git upstream
+
+      - name: Remove Telegram gates
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+
+          p = Path("upstream/src/App.tsx")
+          s = p.read_text()
+
+          start = s.index("  // Show Telegram bot gate after 3.5s")
+          end = s.index("  const isSirenSounding", start)
+          s = s[:start] + s[end:]
+
+          s = s.replace(
+              "const [proUnlocked, setProUnlocked] = useState<boolean>(() => storage.get('alpan_pro') === '1');",
+              "const [proUnlocked, setProUnlocked] = useState<boolean>(true);"
+          )
+          s = s.replace("{gateOpen && (", "{false && gateOpen && (")
+          s = s.replace("{lockModalOpen && (", "{false && lockModalOpen && (")
+
+          p.write_text(s)
+
+          p = Path("upstream/src/components/RegionFlags.tsx")
+          s = p.read_text().replace(
+              "https://alpanvpn.github.io/hazard/",
+              "https://kiryxaliulal-wq.github.io/hazard-remake/"
+          )
+          p.write_text(s)
+          PY
+
+      - name: Install dependencies
+        working-directory: upstream
+        run: npm install --no-audit --no-fund
+
       - name: Configure Pages
         uses: actions/configure-pages@v5
-      - name: Upload site files
+
+      - name: Build original interface
+        working-directory: upstream
+        run: npm run build
+
+      - name: Upload site
         uses: actions/upload-pages-artifact@v3
         with:
-          path: "."
-      - name: Deploy to GitHub Pages
+          path: upstream/dist
+
+      - name: Publish site
         id: deployment
         uses: actions/deploy-pages@v4
