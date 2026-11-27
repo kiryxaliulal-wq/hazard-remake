@@ -1,4 +1,4 @@
-name: Build original Hazard without promotions
+name: Build KIRYX police console
 
 on:
   push:
@@ -20,64 +20,75 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
-
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Setup Node
-        uses: actions/setup-node@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
         with:
           node-version: 22
-
       - name: Download original Hazard
         run: git clone --depth 1 https://github.com/alpanvpn/hazard.git upstream
-
-      - name: Remove Telegram gates
+      - name: Customize interface
         run: |
           python3 - <<'PY'
           from pathlib import Path
-
+          import re
           p = Path("upstream/src/App.tsx")
           s = p.read_text()
-
-          start = s.index("  // Show Telegram bot gate after 3.5s")
-          end = s.index("  const isSirenSounding", start)
-          s = s[:start] + s[end:]
-
-          s = s.replace(
-              "const [proUnlocked, setProUnlocked] = useState<boolean>(() => storage.get('alpan_pro') === '1');",
-              "const [proUnlocked, setProUnlocked] = useState<boolean>(true);"
-          )
+          a = s.index("  // Show Telegram bot gate after 3.5s")
+          b = s.index("  const isSirenSounding", a)
+          s = s[:a] + s[b:]
+          s = s.replace("const [proUnlocked, setProUnlocked] = useState<boolean>(() => storage.get('alpan_pro') === '1');", "const [proUnlocked, setProUnlocked] = useState<boolean>(true);")
           s = s.replace("{gateOpen && (", "{false && gateOpen && (")
           s = s.replace("{lockModalOpen && (", "{false && lockModalOpen && (")
-
+          s = re.sub(r'\n\s*<div className="flex-1 flex justify-center min-w-0 px-1">\s*<RegionFlags compact />\s*</div>', '', s, count=1)
+          a = s.index("            {/* 4-Zone Pneumo Control Section */}")
+          b = s.index("            {/* Lightbar Section */}", a)
+          s = s[:a] + s[b:]
+          s = s.replace("type TabId = 'siren' | 'modes' | 'pneumo' | 'light' | 'fx';", "type TabId = 'siren' | 'modes' | 'light' | 'fx';")
+          s = s.replace("            { id: 'pneumo', label: 'Пневма', icon: Gauge, pro: false },\n", "")
+          s = s.replace("grid grid-cols-5 p-1 rounded-[18px]", "grid grid-cols-4 p-1 rounded-[18px]")
+          s = s.replace('className="flex items-center justify-between gap-2 mb-2"', 'className="police-topbar flex items-center justify-between gap-2 mb-3 px-3 py-2 rounded-xl border border-white/10 shadow-lg"')
           p.write_text(s)
-
-          p = Path("upstream/src/components/RegionFlags.tsx")
-          s = p.read_text().replace(
-              "https://alpanvpn.github.io/hazard/",
-              "https://kiryxaliulal-wq.github.io/hazard-remake/"
-          )
-          p.write_text(s)
+          p = Path("upstream/src/index.css")
+          css = p.read_text() + '''
+          /* KIRYX HAZARD — realistic police console finish */
+          :root { --r: #ef3340; --acc: #38a9ff; }
+          body {
+            background: radial-gradient(ellipse at 12% 0%, rgba(25,105,190,.16), transparent 38%),
+              radial-gradient(ellipse at 88% 0%, rgba(210,35,48,.13), transparent 34%), #080b10 !important;
+          }
+          .police-topbar {
+            background: linear-gradient(110deg, rgba(10,36,61,.96), rgba(30,13,20,.96));
+            border-color: rgba(86,157,220,.35) !important;
+            box-shadow: 0 7px 22px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.06);
+          }
+          .bottom-dock {
+            background: linear-gradient(180deg, rgba(17,24,34,.98), rgba(7,10,15,.99));
+            border-color: rgba(80,145,205,.35);
+          }
+          .siren-btn { border-color:#39495b; background:linear-gradient(180deg,#253345,#111a26); }
+          .siren-btn.active {
+            border-color:#49b5ff; background:linear-gradient(180deg,#123b60,#0b2035);
+            color:#d9f1ff; box-shadow:0 0 16px rgba(40,150,255,.3);
+          }
+          .stop-switch {
+            background:linear-gradient(180deg,#a51f2b,#4a1018 70%,#26090e);
+            border-color:#f04b59; box-shadow:0 0 15px rgba(239,51,64,.18);
+          }
+          .hw-mic-socket.lit { border-color:#39aaff; box-shadow:0 0 16px rgba(57,170,255,.3); }
+          '''
+          p.write_text(css)
           PY
-
       - name: Install dependencies
         working-directory: upstream
         run: npm install --legacy-peer-deps --no-audit --no-fund
-
-      - name: Configure Pages
-        uses: actions/configure-pages@v5
-
-      - name: Build original interface
+      - uses: actions/configure-pages@v5
+      - name: Build interface
         working-directory: upstream
         run: npm run build
-
-      - name: Upload site
-        uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v3
         with:
           path: upstream/dist
-
       - name: Publish site
         id: deployment
         uses: actions/deploy-pages@v4
